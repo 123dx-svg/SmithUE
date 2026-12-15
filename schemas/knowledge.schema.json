@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Knowledge asset v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind", "schemaVersion", "id", "version", "name", "description", "owner", "engines",
+    "when", "guidance", "rationale", "verification"
+  ],
+  "properties": {
+    "kind": { "const": "Knowledge" },
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "format": "uuid", "pattern": "^[a-f0-9-]{36}$" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "name": { "$ref": "#/definitions/text" },
+    "description": { "$ref": "#/definitions/text" },
+    "owner": { "$ref": "#/definitions/text" },
+    "tags": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+    "engines": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+$" }
+    },
+    "projects": { "$ref": "#/definitions/list" },
+    "when": { "$ref": "#/definitions/list" },
+    "guidance": { "$ref": "#/definitions/list" },
+    "rationale": { "$ref": "#/definitions/text" },
+    "verification": { "$ref": "#/definitions/list" },
+    "exceptions": { "$ref": "#/definitions/list" },
+    "evidence": { "$ref": "#/definitions/list" }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "list": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "$ref": "#/definitions/text" }
+    }
+  }
+}

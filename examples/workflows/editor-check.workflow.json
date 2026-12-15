@@ -1,0 +1,22 @@
+{
+  "kind": "Workflow",
+  "schemaVersion": "1.0.0",
+  "id": "c33db07b-af79-41de-9546-0886ac70a398",
+  "version": "1.0.0",
+  "name": "编辑器连接与项目核验",
+  "description": "只读查询实际引擎和项目，核对两个接口都返回了版本。看板仅接收运行状态，不上传项目名与路径。",
+  "owner": "tools",
+  "tags": ["只读", "环境"],
+  "engines": ["5.2", "5.8"],
+  "inputs": {},
+  "steps": [
+    { "id": "protocol", "tool": "get_protocol_info", "params": {} },
+    { "id": "project", "tool": "get_project_info", "params": {} }
+  ],
+  "checks": [
+    { "result": { "$step": "protocol", "path": "/ue_version" }, "op": "exists" },
+    { "result": { "$step": "project", "path": "/engine_version" }, "op": "exists" },
+    { "result": { "$step": "project", "path": "/project_name" }, "op": "exists" }
+  ],
+  "outputs": { "engine": { "$step": "protocol", "path": "/ue_version" } }
+}

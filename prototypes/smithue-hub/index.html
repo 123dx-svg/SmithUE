@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+  <title>团队工作流看板 · SmithUE Hub</title>
+  <link rel="stylesheet" href="hub.css">
+  <script src="hub.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+      <svg viewBox="0 0 36 38" width="33" height="35" aria-hidden="true">
+        <path fill="#73f1cf" d="M18 1 34 10 27 14 18 9 9 14 2 10Z"/>
+        <path fill="#49bba1" d="M2 10 18 19 18 27 2 18Z"/>
+        <path fill="#73f1cf" d="M34 10 18 19 18 27 27 22 27 24 18 29 18 37 34 28Z"/>
+        <path fill="#49bba1" d="M2 20 18 29 18 37 2 28Z"/>
+      </svg>
+      <span>SmithUE <b>Hub</b></span>
+    </div>
+      <span class="rule"></span>
+      <button id="source" aria-label="查看仓库信息"><i data-icon="repo"></i> studio / ue-knowledge <span class="branch"><i data-icon="branch"></i>main</span></button>
+      <span class="demo">只读演示</span>
+      <button id="guide"><i data-icon="info"></i>提交说明</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>团队工作流看板</h1><p>仓库快照　<code>7ac42bd</code>　·　2026-12-15 16:30</p></div>
+      <div class="filters">
+        <div role="group" aria-label="引擎版本"><button data-engine="5.2">UE 5.2</button><button data-engine="5.8">UE 5.8</button></div>
+        <div role="group" aria-label="统计周期"><button data-days="7">近 7 天</button><button data-days="30">近 30 天</button></div>
+      </div>
+    </div>
+    <div class="metrics" aria-live="polite">
+      <section class="trend">
+        <h2><i data-icon="activity"></i>工作流调用趋势
+          <span class="legend"><span>成功</span><span>失败</span></span>
+        </h2>
+        <div id="calls"></div>
+        <div id="bars"></div>
+        <div id="dates"></div>
+      </section>
+      <section class="stats">
+        <h2><i data-icon="check"></i>运行成功率</h2>
+        <div class="stat" id="success"></div>
+      </section>
+      <section class="stats">
+        <h2><i data-icon="layers"></i>工作流验证状态</h2>
+        <div class="stat" id="coverage"></div>
+      </section>
+    </div>
+    <section class="library">
+      <div class="tools">
+        <h2>仓库工作流 <span id="count"></span></h2>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索名称或文件名" aria-label="搜索名称或文件名"></label>
+        <select id="status" aria-label="验证状态"><option value="">全部状态</option><option>已验证</option><option>待复验</option><option>未验证</option><option>不兼容</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>工作流 / 当前版本</th><th>验证状态</th><th aria-sort="descending"><button id="sort">调用次数 ↓</button></th><th>日均调用</th><th>成功率</th><th>最近调用</th><th aria-label="详情"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="empty" hidden>没有匹配的工作流 <button id="clear">清除筛选</button></div>
+      <footer>仅统计所选引擎下当前版本的正式调用，试跑及预览不计入。<button id="method">统计口径 <i data-icon="right"></i></button></footer>
+    </section>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="dialog-head"><span id="category"></span><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <h2 id="title"></h2>
+    <div id="content"></div>
+    <button id="back">返回看板</button>
+  </dialog>
+</body>
+</html>

@@ -107,7 +107,7 @@ UE5.2 与 UE5.8 可以共用 CLI、实例发现目录和维护锁协议。
 
 为不同引擎准备独立宿主，分别检出同一提交。避免链接整个插件目录，否则 Binaries 和 Intermediate 会相互覆盖。详见[多版本构建与验证](docs/ENGINE_COMPATIBILITY.md)。
 
-**注意**：SmithUE 现在使用 `smithue-cli` 进行交互。详情请访问：https://github.com/123dx-svg/smithue-cli
+[CLI 源码](cli/) 与插件在 `main` 共同维护，版本独立。可选的 [SmithUE Hub](docs/HUB_QUICKSTART.md) 支持自建服务器、GitLab 共享资产和 UE 5.2 / 5.8 调用统计。试用 Hub 请从源码构建 CLI 或安装本地打包文件。
 
 ---
 
@@ -308,7 +308,7 @@ AI 编码助手（OpenCode、Claude Code、Cline 等）应读取仓库根目录�
 ---
 
 ## 历史：MCP 服务已停用
-MCP 服务已在 v0.8.0 中移除，由 `smithue-cli` 替代。迁移指南请参见 [smithue-cli MIGRATION.md](https://github.com/123dx-svg/smithue-cli/blob/main/MIGRATION.md)。
+MCP 服务已在 v0.8.0 中移除，由 `smithue-cli` 替代。迁移指南请参见 [smithue-cli MIGRATION.md](https://github.com/123dx-svg/SmithUE/blob/main/cli/MIGRATION.md)。
 
 ---
 
@@ -324,7 +324,7 @@ smithue-cli purge --dry-run
 smithue-cli purge -y
 ```
 
-`purge` 命令会在删除前进行存活检测，并在目录为符号链接时拒绝操作以保障安全。完整参数说明请参阅 [smithue-cli README — Uninstall](https://github.com/123dx-svg/smithue-cli#uninstall)。
+`purge` 命令会在删除前进行存活检测，并在目录为符号链接时拒绝操作以保障安全。完整参数说明请参阅 [smithue-cli README — Uninstall](cli/README.md#uninstall)。
 
 清理完成后，再执行：
 ```bash

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "profiles": {
+    "team": {
+      "baseUrl": "https://hub.example.invalid/teams/art/",
+      "serverId": "example-hub",
+      "workspaceId": "studio-art",
+      "source": "team-assets",
+      "reportRuns": false
+    }
+  }
+}

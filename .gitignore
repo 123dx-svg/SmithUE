@@ -14,5 +14,24 @@ Thumbs.db
 # Saved state
 Saved/
 
+# Standalone workflow contract checks and local usage records
+/scripts/workflows/node_modules/
+*.smithue-runs.jsonl
+*.runs.jsonl
+
+# Local Hub runtime data and explicitly installed team content
+/.smithue/
+/.agents/knowledge/
+/.agents/workflows/
+/.agents/skills/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite-journal
+*.sqlite3-journal
+
 # OMO agent state (planning / boulder / evidence)
 .omo/

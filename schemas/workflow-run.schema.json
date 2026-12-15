@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Workflow run snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "workspaceId", "workflowId", "workflowVersion", "runId", "parentRunId", "actorId", "projectId", "origin", "engine", "mode", "startedAt", "status"],
+  "properties": {
+    "kind": { "const": "WorkflowRun" },
+    "schemaVersion": { "const": "1.0.0" },
+    "workspaceId": { "$ref": "#/definitions/key" },
+    "workflowId": { "$ref": "#/definitions/uuid" },
+    "workflowVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" },
+    "runId": { "$ref": "#/definitions/uuid" },
+    "parentRunId": { "anyOf": [{ "type": "null" }, { "$ref": "#/definitions/uuid" }] },
+    "actorId": { "$ref": "#/definitions/key" },
+    "projectId": { "$ref": "#/definitions/key" },
+    "origin": { "enum": ["editor", "cli", "agent", "hub", "ci"] },
+    "engine": { "type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+\\.[0-9]+$" },
+    "mode": { "enum": ["live", "test", "dryRun"] },
+    "startedAt": { "$ref": "#/definitions/time" },
+    "status": { "enum": ["running", "succeeded", "failed", "cancelled", "inconclusive"] },
+    "endedAt": { "$ref": "#/definitions/time" }
+  },
+  "if": { "properties": { "status": { "const": "running" } } },
+  "then": { "not": { "required": ["endedAt"] } },
+  "else": { "required": ["endedAt"] },
+  "definitions": {
+    "uuid": { "type": "string", "format": "uuid", "pattern": "^[a-f0-9-]{36}$" },
+    "key": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$" },
+    "time": { "type": "string", "format": "date-time", "pattern": "T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$" }
+  }
+}

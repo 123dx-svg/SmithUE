@@ -72,7 +72,7 @@ $stage = "{ProjectRoot}\Saved\SmithUE"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage | Out-Null
 robocopy "{ProjectRoot}\Plugins\SmithUE" $stage /E `
-  /XD .git .omo .codegraph Intermediate .github `
+  /XD .git .omo .codegraph Intermediate .github .playwright-mcp .agents .smithue Saved cli hub prototypes scripts examples schemas node_modules `
   /XF *.pdb *.exp *.lib *.patch_* *.suppressed.* /NFL /NDL /NJH /NJS /NP
 # robocopy 退出码 < 8 即成功
 ```
@@ -98,5 +98,5 @@ gh release view vX.Y.Z-UE5.8 --repo 123dx-svg/SmithUE   # 核验 Latest + 资产
 ## 4. 与 CLI 发版的区别（勿混淆）
 
 - 本流程**只管插件（GitHub Releases）**。
-- **smithue-cli（npm）**走另一套：`npm version` → `npm publish --registry https://registry.npmjs.org`。详见 [smithue-cli `docs/RELEASE.md`](https://github.com/123dx-svg/smithue-cli/blob/main/docs/RELEASE.md)。
+- **smithue-cli（npm）** 在同一仓库独立发版。详见 [CLI 发版规范](../../cli/docs/RELEASE.md)。提交 main 不触发 npm 发布。
 - 两者**版本号独立递增**，发版时机互不依赖。

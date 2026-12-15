@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Local Hub server bindings v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "profiles"],
+  "properties": {
+    "version": { "const": 1 },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/key" }
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/key" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["baseUrl", "serverId", "workspaceId", "source"],
+        "properties": {
+          "baseUrl": { "type": "string", "format": "uri", "pattern": "^https?://[^/?#@]+(/[a-zA-Z0-9._~-]+)*/?$" },
+          "serverId": { "$ref": "#/definitions/key" },
+          "workspaceId": { "$ref": "#/definitions/key" },
+          "source": { "$ref": "#/definitions/key" },
+          "allowHttp": { "type": "boolean", "default": false },
+          "reportRuns": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "key": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$" }
+  }
+}

@@ -75,7 +75,7 @@ On startup the plugin detects your **Node / npm / smithue-cli** environment in t
 
 > Even without the CLI installed, **the plugin's HTTP tool capabilities are unaffected** — the CLI is just a convenience consumer client. This is especially friendly for restricted enterprise intranets and legacy machines.
 
-**Note**: SmithUE now uses `smithue-cli` for interaction. Details at: https://github.com/123dx-svg/smithue-cli
+The [CLI](cli/) and plugin share `main` and have independent versions. Build the CLI locally to try the optional [self-hosted Hub](docs/HUB_QUICKSTART.md) for shared Git assets and workflow statistics on UE 5.2 and 5.8.
 
 ---
 
@@ -276,7 +276,7 @@ The runtime `smithue-control` skill (for operating the editor, not development) 
 ---
 
 ## Historical: MCP Server Deprecated
-The MCP Server was removed in v0.8.0 and replaced by `smithue-cli`. See [smithue-cli MIGRATION.md](https://github.com/123dx-svg/smithue-cli/blob/main/MIGRATION.md) for the migration guide.
+The MCP Server was removed in v0.8.0 and replaced by `smithue-cli`. See [smithue-cli MIGRATION.md](https://github.com/123dx-svg/SmithUE/blob/main/cli/MIGRATION.md) for the migration guide.
 
 ---
 

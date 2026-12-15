@@ -8,7 +8,7 @@
 
 - 本目录是 **SmithUE 插件**(C++,UE 5.8)的**独立 git 仓库**:remote `123dx-svg/SmithUE`,统一开发分支 `main`。远端默认分支以 Git 实际配置为准。
 - 插件嵌在宿主工程内:`{ProjectRoot}\Plugins\SmithUE`;宿主工程为 `{ProjectRoot}\{Project}.uproject`。
-- **消费端 `smithue-cli` 是另一个独立仓库**(单独 clone):remote `123dx-svg/smithue-cli`,分支 `main`,TypeScript/npm,**已发布 npm 包 <https://www.npmjs.com/package/smithue-cli>**。改 CLI 去那个仓库,别在这里找。
+- **消费端 `smithue-cli`** 位于本仓库 `cli/`，从原仓库 `123dx-svg/smithue-cli` 的 `b242cd9` 导入。npm 用于独立分发。可选的 `hub/` 与网页随 CLI 构建，见 [Hub 接入](docs/HUB_QUICKSTART.md)。团队目录、数据库、配置和密钥留在私有部署环境。
 - 插件 ↔ CLI 走 HTTP JSON,**动态端口**(端口文件 `%LOCALAPPDATA%\.smithue\<pid>.port`,**不是固定 13721**——CONTRIBUTING 里的 13721 仅为示例)。两者**独立版本号,禁止互相比较**。
 
 ## 构建插件(顺序固定:关 → 编 → 启 → 验)
@@ -33,10 +33,10 @@ smithue-cli list --terse
 smithue-cli exec <tool> '{...}' --terse
 ```
 
-## 测试(两套,分属两个仓库)
+## 测试
 
 - **插件**:C++ **UE Automation 测试**(`Source/SmithUE/Private/Tests/*.cpp`,基于 `Misc/AutomationTest.h`),在编辑器内经 Automation 框架运行,**不是命令行直跑**。
-- **CLI**:在 `smithue-cli` 仓库:`npm test`(vitest)、`npm run build`(tsc)、`npm run typecheck`。ESM/NodeNext(本地 import 必须带 `.js`),**npm-only(无 bun)**。
+- **CLI** 在 `cli/` 运行 `npm test`、`npm run typecheck`、`npm run build` 和 `npm run test:hub`（依赖构建产物）。ESM/NodeNext(本地 import 必须带 `.js`),**npm-only(无 bun)**。共享契约测试在仓库根运行 `npm --prefix scripts/workflows test`。
 
 ## 加一个工具
 

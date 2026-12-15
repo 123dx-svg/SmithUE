@@ -1,0 +1,32 @@
+{
+  "kind": "Workflow",
+  "schemaVersion": "1.0.0",
+  "id": "0d02026e-555f-456e-bf41-066970f9cf92",
+  "version": "1.0.0",
+  "name": "道具资产与蓝图组件盘点",
+  "description": "扫描指定目录并导出蓝图组件。至少找到一个蓝图才能完成盘点，结果保留继承组件的读回限制。",
+  "owner": "technical-art",
+  "tags": ["道具", "只读", "蓝图"],
+  "engines": ["5.2", "5.8"],
+  "inputs": { "folder": "string" },
+  "steps": [
+    {
+      "id": "scan",
+      "tool": "scan_assets",
+      "params": { "folder_path": { "$input": "folder" }, "recursive": false }
+    },
+    {
+      "id": "describe",
+      "tool": "bp_describe_components",
+      "params": { "folder_path": { "$input": "folder" }, "recursive": false }
+    }
+  ],
+  "checks": [
+    { "result": { "$step": "scan", "path": "/assets" }, "op": "nonEmpty" },
+    { "result": { "$step": "describe", "path": "/blueprints" }, "op": "nonEmpty" }
+  ],
+  "outputs": {
+    "assets": { "$step": "scan", "path": "/assets" },
+    "components": { "$step": "describe", "path": "/blueprints" }
+  }
+}

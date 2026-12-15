@@ -1,6 +1,7 @@
 // Copyright 2026, 123dx-svg. MIT License.
 
 #include "UI/SSmithUEStatusIndicator.h"
+#include "UI/SmithUEHub.h"
 
 #include "Interfaces/IPluginManager.h"
 #include "Widgets/Images/SImage.h"
@@ -80,10 +81,16 @@ void SSmithUEStatusIndicator::Construct(const FArguments& InArgs)
 			.AutoWidth()
 			.VAlign(VAlign_Center)
 			[
-				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("SmithUE")))
-				.Font(FCoreStyle::GetDefaultFontStyle("Regular", 8))
-				.ColorAndOpacity(FSlateColor(FLinearColor(0.7f, 0.7f, 0.7f)))
+				SNew(SButton)
+				.ButtonStyle(FCoreStyle::Get(), "NoBorder")
+				.ContentPadding(FMargin(2.f, 0.f))
+				.ToolTipText(NSLOCTEXT("SmithUE", "OpenHub", "Open the team workflow dashboard"))
+				.OnClicked_Lambda([]() { SmithUEHub::Open(); return FReply::Handled(); })
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(TEXT("SmithUE Hub")))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 8))
+				]
 			]
 		]
 	];
@@ -106,10 +113,7 @@ int32 SSmithUEStatusIndicator::ReadPortFile()
 		TEXT(".smithue")
 	);
 
-	TArray<FString> PortFiles;
-	IFileManager::Get().FindFiles(PortFiles, *(Dir / TEXT("*.port")), true, false);
-
-	for (const FString& FileName : PortFiles)
+	const FString FileName = FString::Printf(TEXT("%u.port"), FPlatformProcess::GetCurrentProcessId());
 	{
 		FString Content;
 		if (FFileHelper::LoadFileToString(Content, *(Dir / FileName)))
