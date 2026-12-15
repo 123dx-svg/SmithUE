@@ -1,6 +1,7 @@
 // Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEPCGCommands.h"
+#if SMITHUE_UE58
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "ToolRegistry/SmithUEToolSchema.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -1234,3 +1235,4 @@ TSharedPtr<FJsonObject> FSmithUEPCGCommands::HandleSetPcgParam(const TSharedPtr<
 	Data->SetStringField(TEXT("note"), TEXT("Parameter set; call save_asset to persist."));
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
+#endif

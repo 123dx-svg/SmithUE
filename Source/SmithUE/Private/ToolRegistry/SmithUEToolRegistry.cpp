@@ -1,28 +1,16 @@
 ﻿// Copyright 2026, 123dx-svg. MIT License.
 
 #include "ToolRegistry/SmithUEToolRegistry.h"
+#include "Transport/SmithUEProtocol.h"
 
 #include "Utils/SmithUECommonUtils.h"
 #include "Dom/JsonValue.h"
 #include "Editor.h"
-#include "Misc/CommandLine.h"
-#include "Misc/Parse.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 
 namespace
 {
-	uint16 GetPortFromCommandLine(const TCHAR* FlagName, uint16 DefaultPort)
-	{
-		int32 RequestedPort = 0;
-		if (!FParse::Value(FCommandLine::Get(), FlagName, RequestedPort) || RequestedPort <= 0 || RequestedPort > MAX_uint16)
-		{
-			return DefaultPort;
-		}
-
-		return static_cast<uint16>(RequestedPort);
-	}
-
 	void AppendToolJsonArray(const TArray<FSmithUEToolSchema>& Tools, TArray<TSharedPtr<FJsonValue>>& OutJsonTools)
 	{
 		OutJsonTools.Reserve(Tools.Num());
@@ -253,26 +241,7 @@ void FSmithUEToolRegistry::RegisterBuiltinCommands()
 			FSmithUEToolSchema(TEXT("get_protocol_info"), TEXT("System"), TEXT("Get protocol and transport information")),
 			[](const TSharedPtr<FJsonObject>&) -> TSharedPtr<FJsonObject>
 			{
-				TSharedPtr<FJsonObject> Response = MakeShared<FJsonObject>();
-				Response->SetStringField(TEXT("status"), TEXT("success"));
-
-				TSharedPtr<FJsonObject> Data = MakeShared<FJsonObject>();
-				Data->SetStringField(TEXT("protocol_version"), TEXT("1.0"));
-				Data->SetStringField(TEXT("server_name"), TEXT("SmithUE"));
-				Data->SetStringField(TEXT("ue_version"), TEXT("5.8"));
-
-				TArray<TSharedPtr<FJsonValue>> SupportedDomains;
-				for (const TCHAR* Domain : {TEXT("Editor"), TEXT("Asset"), TEXT("Material"), TEXT("Project"), TEXT("Blueprint")})
-				{
-					SupportedDomains.Add(MakeShared<FJsonValueString>(FString(Domain)));
-				}
-				Data->SetArrayField(TEXT("supported_domains"), SupportedDomains);
-				Data->SetNumberField(TEXT("tcp_port"), GetPortFromCommandLine(TEXT("SmithUEport="), 13720));
-				Data->SetNumberField(TEXT("http_port"), GetPortFromCommandLine(TEXT("SmithUEhttpport="), 13721));
-				Data->SetStringField(TEXT("framing_type"), TEXT("length_prefix_le32"));
-
-				Response->SetObjectField(TEXT("data"), Data);
-				return Response;
+				return SmithUE::Protocol::Describe();
 			});
 	}
 

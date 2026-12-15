@@ -31,7 +31,9 @@
 #include "Components/Border.h"
 #include "Components/SizeBox.h"
 #include "Components/Widget.h"
+#if SMITHUE_UE58
 #include "WidgetBlueprintOperationUtils.h"
+#endif
 #include "UObject/UObjectIterator.h"
 
 namespace SmithUEUMG
@@ -143,6 +145,7 @@ void FSmithUEUMGCommands::RegisterTools(FSmithUEToolRegistry& Registry)
             }),
         &HandleRemoveWidget);
 
+#if SMITHUE_UE58
     Registry.Register(
         FSmithUEToolSchema(
             TEXT("bind_widget_event"),
@@ -154,6 +157,7 @@ void FSmithUEUMGCommands::RegisterTools(FSmithUEToolRegistry& Registry)
                 FSmithUEToolParam(TEXT("event"), TEXT("string"), TEXT("Delegate/event name on the widget (e.g. OnClicked, OnHovered, OnValueChanged)"), true)
             }),
         &HandleBindWidgetEvent);
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -500,6 +504,7 @@ TSharedPtr<FJsonObject> FSmithUEUMGCommands::HandleRemoveWidget(const TSharedPtr
     return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
 
+#if SMITHUE_UE58
 TSharedPtr<FJsonObject> FSmithUEUMGCommands::HandleBindWidgetEvent(const TSharedPtr<FJsonObject>& Params)
 {
     FString Error;
@@ -553,3 +558,4 @@ TSharedPtr<FJsonObject> FSmithUEUMGCommands::HandleBindWidgetEvent(const TShared
     Data->SetStringField(TEXT("note"), TEXT("Event handler node created in the widget EventGraph; author it with bp_create_node/bp_batch_op. Call save_asset to persist."));
     return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
+#endif

@@ -51,13 +51,13 @@ npx smithue-cli --session <same-session-id> list
 
 ## 快速入门
 
-1. 将仓库克隆到项目的 `Plugins/` 目录，并切换到 `UE5.8` 分支：
+1. 将仓库克隆到项目的 `Plugins/` 目录，选择统一开发分支 `main`：
    ```bash
    cd {YourProject}/Plugins
-   git clone -b UE5.8 https://github.com/123dx-svg/SmithUE.git
+   git clone -b main https://github.com/123dx-svg/SmithUE.git
    ```
 
-2. 使用虚幻引擎 5.8 构建项目（首次编译约 50 秒）。
+2. 使用宿主对应的虚幻引擎构建项目。主开发版本为 UE 5.8，UE 5.2 保留当前项目兼容支持。
 
 3. 启动编辑器。SmithUE 将自动启动 HTTP 服务器并分配动态端口。
 
@@ -100,17 +100,12 @@ UE5.8 的 `modal_active` 状态保持不变。
 
 CLI 升级与 SKILL 重装共用用户级维护锁，npm 子进程继承锁所有权。
 锁被占用时稍后重试；CLI 被强制终止留下锁文件时，先确认记录的 PID 已退出再清理。
-不同引擎版本应使用各自分支和工具链编译的插件，不共享 DLL；
+不同引擎版本使用同一份源码，分别编译，不共享 DLL；
 UE5.2 与 UE5.8 可以共用 CLI、实例发现目录和维护锁协议。
 
 ### 多项目共享（可选）
 
-如果需要在多个项目中使用同一份插件代码，使用符号链接：
-```bash
-# Windows (以管理员运行)
-mklink /D "{OtherProject}\Plugins\SmithUE" "{SourceProject}\Plugins\SmithUE"
-```
-首次打开目标项目时会自动编译插件。
+为不同引擎准备独立宿主，分别检出同一提交。避免链接整个插件目录，否则 Binaries 和 Intermediate 会相互覆盖。详见[多版本构建与验证](docs/ENGINE_COMPATIBILITY.md)。
 
 **注意**：SmithUE 现在使用 `smithue-cli` 进行交互。详情请访问：https://github.com/123dx-svg/smithue-cli
 
@@ -127,43 +122,49 @@ AI 工具 (OpenCode / Claude Code / Cline / GitHub Copilot)
      ↕ smithue-cli (npx smithue-cli exec/list/search/status)
 SmithUE UE5 插件 (HTTP :动态端口)
      ↕ UE 反射 API
-虚幻引擎 5.8 编辑器
+虚幻引擎 5.8 / 5.2 编辑器
 ```
 
 ---
 
 ## 命令参考
 
-SmithUE 提供了分布在 **29 个功能域** 中的 **314 个工具**。命令集正在持续扩展。请使用 `npx smithue-cli list` 查看最新可用命令，或参阅 [TOOLS.md](TOOLS.md) 获取完整参考。
+[工具参考](TOOLS.md)按 UE 5.8 生成。5.2 保留通用工具，PCG、AI、Insights、Mesh 等新版工具仅在 5.8 注册。实际可用命令以目标编辑器的 `smithue-cli list` 为准。
 
-### 功能域概览
-
-| 功能域 | 工具数 | 描述 |
-|---|---|---|
-| Blueprint | 43 | 蓝图创建、节点、函数、变量、组件、DSL 编译器、健康检查、diff、AnimGraph 编辑 |
-| Material | 20 | 材质、材质实例、MPC、材质函数 |
-| Niagara | 17 | 粒子系统创建、发射器、模块、渲染器 |
-| Analysis | 13 | 源码分析、依赖图、蓝图诊断、资产校验 |
-| Asset | 18 | 资产增删改查、浏览器操作、内容浏览器选择/导航、AI 纹理生成 |
-| Level | 12 | 关卡管理、地形、植被 |
-| PIE | 11 | 运行模式：启动/停止、Actor、属性、控制台 |
-| Environment | 11 | 后处理、雾、天空、光照、物理、样条 |
-| Editor | 10 | Actor 生成、属性、后处理、项目设置 |
-| Observation | 8 | 面板、编辑器状态、Actor 属性、世界大纲 |
-| Animation | 7 | 动画蒙太奇、动画蓝图、段落、通知 |
-| Interaction | 7 | 控制台/编辑器命令、撤销/重做、按键模拟 |
-| Sequencer | 6 | 关卡序列创建、绑定、轨道、关键帧 |
-| Viewport | 6 | 摄像机控制、截图、Actor 选择 |
-| Input | 6 | 增强输入：InputAction、InputMappingContext |
-| Data | 8 | 数据表、用户定义结构体、用户定义枚举 |
-| System | 5 | 服务器连接、会话管理 |
-| Project | 4 | 项目信息、插件、目录、源文件 |
-| UMG | 4 | 控件蓝图创建、控件树、属性 |
-| Debug | 3 | 蓝图断点：设置、清除、列出 |
-| Curve | 4 | 曲线资产(Float/LinearColor/Vector) + 颜色图集 |
-| RenderTarget | 2 | 纹理渲染目标 |
-| Physics | 2 | 物理材质(摩擦/弹性/密度) |
-| LiveCoding | 2 | Live Coding 热编译：支持状态查询与同步触发编译 |
+<!-- tools:start -->
+| 功能域 | UE 5.8 | UE 5.2 |
+|---|---:|---:|
+| AI | 23 | 0 |
+| Analysis | 14 | 14 |
+| Animation | 7 | 7 |
+| Asset | 32 | 32 |
+| Blueprint | 53 | 51 |
+| Curve | 4 | 4 |
+| Data | 8 | 8 |
+| Debug | 3 | 3 |
+| Dialog | 3 | 3 |
+| Editor | 10 | 10 |
+| Environment | 11 | 11 |
+| Input | 6 | 6 |
+| Insights | 4 | 0 |
+| Interaction | 7 | 7 |
+| Level | 12 | 12 |
+| LiveCoding | 2 | 2 |
+| Material | 24 | 24 |
+| Mesh | 7 | 0 |
+| Niagara | 17 | 17 |
+| Observation | 8 | 8 |
+| PCG | 16 | 0 |
+| PIE | 11 | 11 |
+| Physics | 2 | 2 |
+| Project | 4 | 4 |
+| RenderTarget | 2 | 2 |
+| Sequencer | 6 | 6 |
+| System | 5 | 5 |
+| UMG | 7 | 6 |
+| Viewport | 6 | 6 |
+| **合计** | **314** | **261** |
+<!-- tools:end -->
 
 ---
 

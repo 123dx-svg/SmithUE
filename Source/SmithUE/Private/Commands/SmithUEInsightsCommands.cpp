@@ -1,5 +1,6 @@
 // Copyright 2026, 123dx-svg. MIT License.
 #include "Commands/SmithUEInsightsCommands.h"
+#if SMITHUE_UE58
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "ToolRegistry/SmithUEToolSchema.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -279,3 +280,4 @@ TSharedPtr<FJsonObject> FSmithUEInsightsCommands::HandleAnalyzeTrace(const TShar
 	Data->SetStringField(TEXT("note"), TEXT("Frame-time summary from Game/Rendering frames. Top CPU timers (bottleneck breakdown) not yet included."));
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
+#endif

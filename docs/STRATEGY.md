@@ -1,34 +1,19 @@
 # SmithUE 战略定位文档
 
-> 本文记录 SmithUE 的长期技术走向。所有“未来”章节均为**策略规划**，不在当前版本（v1）执行。
+> 2026-12-15 更新。统一开发主干为 `main`，以 UE 5.8 为主，兼容现有 UE 5.2 项目。团队知识库与 UE6 迁移仍是设计提案。现行发布步骤见[发版规范](spec/RELEASE.md)。
 
-## 一、UE5.7 多版本策略
+## 一、团队协作与多版本策略
 
-### 核心原则
+核心目标是让团队成员能在独立的 Agent 会话中复用经过审核的项目经验，并用实际资产验证结果。
 
-- 每个 UE 主版本维护一条长期分支（UE5.2 / UE5.7 / UE6）
-- HTTP `/api/v1/tools` 契约是唯一兼容边界——客户端只需适配契约，不感知引擎版本
-- 共享业务逻辑下沉到 version-agnostic 层（CLI / 宿主工程 spec），C++ 层仅承担引擎相关 API 差异
-
-### UE5.2 → UE5.7 迁移注意
-
-- API 变化评估：蓝图 SCS/ICH 接口、AssetRegistry FARFilter、FProperty 遍历在 5.7 有调整
-- 迁移节奏：功能先在 UE5.2 分支验证稳定后，再 cherry-pick 到 UE5.7 分支
-- 当前状态：UE5.7 分支为**策略规划**，不在本计划执行
+- [团队协作与工程经验复用](TEAM_KNOWLEDGE.md)提出独立 GitLab 知识源、项目锁定、贡献审核与道具审查试点。通用编排放在 CLI，业务规范由团队维护。
+- [多版本支持与 UE6 迁移](ENGINE_COMPATIBILITY.md)记录 UE5.8 和 UE5.2 的兼容层及分版本验证方式。原分支保留作为回退点。
 
 ## 二、UE6 / Verse 定位
 
-### 战略判断：护城河不受影响
+依照 [Epic 2026-11-20 的路线更新](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6)，UE6 计划从抢先体验版起移除蓝图和 Actor Gameplay Framework，转向 Verse 与 Scene Graph。原先假设组件装配能直接沿用，低估了对象模型变化对插件的影响。
 
-- UE6 抛弃的是蓝图的**逻辑层**（事件图、函数节点）
-- SmithUE 主战场是**数据层**（组件装配、Mesh/材质绑定、碰撞、CDO）
-- 数据层在 UE6 完整存活：哪怕逻辑层全换成 Verse，“这个道具蓝图要挂 StaticMeshComponent + 设碰撞 + 配材质槽”这件事永远存在
-
-### Verse 时代的具体应对
-
-- 当前工具保持不变——`bp_describe_components`、`scan_assets` 等读写数据层，与逻辑层语言解耦
-- 未来可加**只读 Verse introspection**（读挂在资产上的 Verse 脚本），核心装配工具一行不改
-- 增量机会：**蓝图→Verse 迁移分析器**——企业有海量旧 BP，迁移时需要自动盘点评估，SmithUE 的二进制访问能力天然适合
+继续服务 UE5 存量工程，优先积累资产盘点、依赖关系和行为验收样例。UE6 的组件、层级和属性接口需要单独验证。可复用的部分包括团队知识、验收意图、报告格式和工作流编排。
 
 ## 三、Phase 2 演进路线
 

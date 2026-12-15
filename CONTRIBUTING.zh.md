@@ -75,7 +75,7 @@ AI 编码助手（OpenCode、Claude Code、Cline 等）应读取仓库根目录�
 
 开发和编译 SmithUE Plugin 需要：
 
-- 已安装 Unreal Engine 5.2
+- 已安装 Unreal Engine 5.8 或 5.2
 - 安装了 “使用 C++ 的游戏开发” 工作负载的 Visual Studio 2022
 - Node.js 18+（用于 MCP Server）
 - Git（用于克隆仓库）
@@ -83,7 +83,7 @@ AI 编码助手（OpenCode、Claude Code、Cline 等）应读取仓库根目录�
 ### 快速开始
 
 ```bash
-git clone -b UE5.8 https://github.com/123dx-svg/SmithUE.git
+git clone -b main https://github.com/123dx-svg/SmithUE.git
 cd SmithUE
 ```
 
@@ -192,7 +192,7 @@ MCP Server 会自动从 Plugin 中发现新命令。不需要修改 TypeScript �
 - **验证**: 始终在处理函数开始处验证参数。对于无效或缺失的输入，返回清晰的错误信息。
 - **分类**: 命令分为 23 个域（Blueprint, Material, Niagara, Asset, Analysis, Level, Environment, PIE, Editor, Data, Observation, Interaction, Animation, Viewport, Sequencer, Input, System, Project, Curve, UMG, Debug, RenderTarget, Physics）。新增 3 个以上相关命令时可独立成域。
 - **完整参考**: 查看 [TOOLS.md](TOOLS.md) 获取包含参数 Schema 的完整工具参考。
-- **兼容性**: 仅针对 Unreal Engine 5.2。避免使用 5.3 或更高版本中引入的 API。
+- **兼容性**: 主干优先 UE 5.8，保留 UE 5.2 项目兼容性。接口差异放在 Private/Compatibility，5.8 专属功能同步隔离模块依赖、实现和工具注册。
 
 ### 示例：添加 "list_actors"
 

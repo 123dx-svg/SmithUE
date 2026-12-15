@@ -1,6 +1,7 @@
 // Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEMaterialFunctionCommands.h"
+#include "Compatibility/SmithUEMaterialCompat.h"
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "Utils/SmithUECommonUtils.h"
 #include "SmithUEModule.h"
@@ -589,7 +590,7 @@ TSharedPtr<FJsonObject> FSmithUEMaterialFunctionCommands::HandleRemoveMfExpressi
     for (UMaterialExpression* Expr : Func->GetExpressions())
     {
         if (!Expr || Expr == Target) { continue; }
-        for (int32 i = 0; i < Expr->CountInputs(); ++i)
+        for (int32 i = 0; i < SmithUE::Compat::CountInputs(Expr); ++i)
         {
             FExpressionInput* In = Expr->GetInput(i);
             if (In && In->Expression == Target) { In->Expression = nullptr; In->OutputIndex = 0; ++ClearedRefs; }

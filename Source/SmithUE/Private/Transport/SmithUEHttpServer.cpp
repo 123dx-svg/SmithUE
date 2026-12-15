@@ -1,4 +1,5 @@
 ﻿#include "Transport/SmithUEHttpServer.h"
+#include "Transport/SmithUEProtocol.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Containers/Ticker.h"
@@ -388,6 +389,7 @@ void USmithUEHttpServer::StartServer()
 	{
 		AddToRoot();
 	}
+	SmithUE::Protocol::HttpPort.Store(BoundPort);
 	Runnable = new FSmithUEHttpServerRunnable(this, ListenerSocket);
 	ServerThread = FRunnableThread::Create(Runnable, TEXT("SmithUEHttpServerThread"));
 	if (ServerThread == nullptr)
@@ -575,6 +577,8 @@ void USmithUEHttpServer::StopServer()
 		}
 		FPlatformProcess::Sleep(0.05f);
 	}
+
+	SmithUE::Protocol::HttpPort.Store(0);
 
 	// Graceful shutdown: delete portfile so the slot is freed immediately
 	if (!PortFilePath.IsEmpty())

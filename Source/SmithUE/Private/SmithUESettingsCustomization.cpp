@@ -282,7 +282,7 @@ void FSmithUESettingsCustomization::CustomizeDetails(IDetailLayoutBuilder& Detai
 			[
 				SNew(SButton)
 				.Text(FText::FromString(TEXT("\u91cd\u88c5 SKILL"))) // 重装 SKILL
-				.ToolTipText(FText::FromString(TEXT("\u5c06\u5df2\u5b89\u88c5 smithue-cli \u81ea\u5e26\u7684 SKILL.md \u590d\u5236\u5230\u672c\u5730 agent \u6280\u80fd\u76ee\u5f55\u3002\u60f3\u8981\u6700\u65b0\u7248 SKILL\uff0c\u8bf7\u5148\u5347\u7ea7 CLI\u3002"))) // 将已安装 smithue-cli 自带的 SKILL.md 复制到本地 agent 技能目录。想要最新版 SKILL，请先升级 CLI。
+				.ToolTipText(FText::FromString(TEXT("Copy the installed CLI's complete skill bundle (SKILL.md, references and scripts) to local agent skill directories. Upgrade the CLI first for the newest skill.")))
 				.Visibility_Lambda([]() -> EVisibility {
 					if (!FSmithUECliChecker::GetLastCheckTime().GetTicks()) { return EVisibility::Collapsed; }
 					const ESkillState S = FSmithUECliChecker::GetSkillState();

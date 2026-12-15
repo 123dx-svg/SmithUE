@@ -1258,7 +1258,7 @@ TSharedPtr<FJsonObject> FSmithUEAssetCommands::HandleGetDependencyClosure(const 
     TSet<FName> Closure;
     while (Frontier.Num() > 0)
     {
-        const FName Pkg = Frontier.Pop(EAllowShrinking::No);
+        const FName Pkg = Frontier.Pop();
         TArray<FName> Deps;
         AssetRegistry.GetDependencies(Pkg, Deps, UE::AssetRegistry::EDependencyCategory::Package);
         for (const FName& Dep : Deps)

@@ -71,9 +71,19 @@ public class SmithUE : ModuleRules
 					"MovieSceneTracks",
 					"LevelSequence",
 					"EnhancedInput",
-				"InputBlueprintNodes",
+					"InputBlueprintNodes",
 					"UMG",
-					"UMGEditor",
+					"UMGEditor"
+				}
+			);
+
+			// Keep module dependencies and compiled tool registrations on the same switch.
+			bool useUE58Toolsets = Target.Version.MajorVersion == 5 && Target.Version.MinorVersion >= 8;
+			PrivateDefinitions.Add("SMITHUE_UE58=" + (useUE58Toolsets ? "1" : "0"));
+			if (useUE58Toolsets)
+			{
+				PrivateDependencyModuleNames.AddRange(new string[]
+				{
 					"PCG",
 					"AIModule",
 					"AIGraph",
@@ -88,8 +98,8 @@ public class SmithUE : ModuleRules
 					"BlueprintEditorLibrary",
 					"BSPUtils",
 					"StaticMeshEditor"
+				});
 			}
-			);
 		}
 
 		if (Target.bWithLiveCoding)

@@ -5,7 +5,8 @@
  *
  * Usage:  node scripts/regen-tools.mjs
  * Requires: UE Editor running with SmithUE plugin loaded (any host project).
- *           Optionally set SMITHUE_PROJECT=<name> or SMITHUE_PORT=<port>.
+ *           Select UE5.8 via SMITHUE_PROJECT=<name> or SMITHUE_PORT=<port>.
+ *           Set SMITHUE_PORT_52 too to refresh both README compatibility tables.
  */
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -115,12 +116,51 @@ function formatTool(tool, isLast) {
 // 4. Main
 // ---------------------------------------------------------------------------
 
-async function main() {
-  const port = discoverPort();
-  process.stderr.write(`Connecting to port ${port}…\n`);
+async function readTools(port, expected) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid editor port');
+  const base = `http://127.0.0.1:${port}/api/v1`;
+  const response = await fetch(base + '/execute', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ command: 'get_protocol_info', params: {} }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const version = (await response.json()).data?.ue_version;
+  if (!response.ok || version !== expected) {
+    throw Error(`Expected UE ${expected} on port ${port}, got ${version ?? 'no ready editor'}`);
+  }
+  const tools = (await httpGet(base + '/tools')).data.tools;
+  if (!tools.length || new Set(tools.map(t => t.name)).size !== tools.length) {
+    throw Error(`Empty or duplicate tools on UE ${version}`);
+  }
+  return tools;
+}
 
-  const json = await httpGet(`http://127.0.0.1:${port}/api/v1/tools`);
-  const tools = json.data.tools;
+function updateReadmes(tools, legacy) {
+  const names = new Set(tools.map(t => t.name));
+  const missing = legacy.filter(t => !names.has(t.name));
+  if (missing.length) throw Error('Missing in 5.8: ' + missing.map(t => t.name).join(', '));
+  const count = (list, cat) => list.filter(t => t.category === cat).length;
+  const categories = [...new Set(tools.map(t => t.category))].sort();
+  const rows = categories.map(cat => `| ${cat} | ${count(tools, cat)} | ${count(legacy, cat)} |`);
+  for (const [file, domain, total] of [['README.md', '功能域', '合计'], ['README.en.md', 'Domain', 'Total']]) {
+    const path = join(REPO_ROOT, file);
+    const text = readFileSync(path, 'utf8');
+    const marker = /<!-- tools:start -->[\s\S]*?<!-- tools:end -->/;
+    if (!marker.test(text)) throw Error(`Missing tools table in ${file}`);
+    const table = [
+      '<!-- tools:start -->', `| ${domain} | UE 5.8 | UE 5.2 |`, '|---|---:|---:|',
+      ...rows, `| **${total}** | **${tools.length}** | **${legacy.length}** |`, '<!-- tools:end -->',
+    ].join('\n');
+    writeFileSync(path, text.replace(marker, table), 'utf8');
+  }
+}
+
+async function main() {
+  const tools = await readTools(discoverPort(), '5.8');
+  if (process.env.SMITHUE_PORT_52) {
+    updateReadmes(tools, await readTools(Number(process.env.SMITHUE_PORT_52), '5.2'));
+  }
   process.stderr.write(`Fetched ${tools.length} tools\n`);
 
   // Group tools by category, preserving the API's within-category order.

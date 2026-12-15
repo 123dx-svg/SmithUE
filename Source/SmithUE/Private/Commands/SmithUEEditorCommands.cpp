@@ -1,6 +1,8 @@
 ﻿// Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEEditorCommands.h"
+#include "Compatibility/SmithUEMaterialCompat.h"
+#include "Compatibility/SmithUECompat.h"
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "ToolRegistry/SmithUEToolSchema.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -31,10 +33,12 @@
 #include "EdGraph/EdGraphPin.h"
 #include "FileHelpers.h"
 #include "Materials/MaterialExpression.h"
+#if SMITHUE_UE58
 #include "PCGGraph.h"
 #include "PCGNode.h"
 #include "PCGPin.h"
 #include "PCGEdge.h"
+#endif
 #include "Misc/PackageName.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Engine/Blueprint.h"
@@ -982,7 +986,7 @@ namespace GraphLayoutInternal
     {
         if (!Expr) return 100.f;
         // Custom nodes are tall due to code preview + many inputs
-        int32 NumInputs = Expr->CountInputs();
+        int32 NumInputs = SmithUE::Compat::CountInputs(Expr);
         float BaseHeight = 80.f;
         float PerInputHeight = 28.f;
         float Height = BaseHeight + NumInputs * PerInputHeight;
@@ -1043,7 +1047,7 @@ namespace GraphLayoutInternal
         {
             UMaterialExpression* Expr = Expressions[i];
             if (!Expr) continue;
-            const int32 NumInputsE = Expr->CountInputs();
+            const int32 NumInputsE = SmithUE::Compat::CountInputs(Expr);
             for (int32 j = 0; j < NumInputsE; ++j)
             {
                 FExpressionInput* Input = Expr->GetInput(j);
@@ -1422,6 +1426,7 @@ namespace GraphLayoutInternal
         return NumNodes;
     }
 
+#if SMITHUE_UE58
     /** Layered left->right layout for a PCG graph (UPCGNode), by longest-path depth from the input node. */
     int32 LayoutPcgGraph(UPCGGraph* Graph, float SpacingX, float SpacingY)
     {
@@ -1479,6 +1484,7 @@ namespace GraphLayoutInternal
         return 0;
 #endif
     }
+#endif
 } // namespace GraphLayoutInternal
 
 TSharedPtr<FJsonObject> FSmithUEEditorCommands::HandleAutoLayoutGraph(const TSharedPtr<FJsonObject>& Params)
@@ -1560,12 +1566,14 @@ TSharedPtr<FJsonObject> FSmithUEEditorCommands::HandleAutoLayoutGraph(const TSha
         }
         BP->MarkPackageDirty();
     }
+#if SMITHUE_UE58
     else if (UPCGGraph* PcgGraph = Cast<UPCGGraph>(Asset))
     {
         AssetType = TEXT("PCGGraph");
         TotalNodes = GraphLayoutInternal::LayoutPcgGraph(PcgGraph, SpacingX, SpacingY);
         PcgGraph->MarkPackageDirty();
     }
+#endif
     else
     {
         AssetType = Asset->GetClass()->GetName();
@@ -1577,7 +1585,7 @@ TSharedPtr<FJsonObject> FSmithUEEditorCommands::HandleAutoLayoutGraph(const TSha
                 if (GraphName.IsEmpty() || G->GetName().Contains(GraphName))
                     FoundGraphs.Add(G);
             }
-        }, EGetObjectsFlags::IncludeNestedObjects);
+        }, SmithUE::Compat::IncludeNested);
 
         if (FoundGraphs.Num() == 0)
         {

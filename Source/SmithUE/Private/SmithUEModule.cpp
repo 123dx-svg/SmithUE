@@ -89,10 +89,12 @@ void FSmithUEModule::StartupModule()
 	FSmithUEAssetAuditCommands::RegisterTools(FSmithUEToolRegistry::Get());
 	FSmithUELiveCodingCommands::RegisterTools(FSmithUEToolRegistry::Get());
 	FSmithUEDialogCommands::RegisterTools(FSmithUEToolRegistry::Get());
+#if SMITHUE_UE58
 	FSmithUEPCGCommands::RegisterTools(FSmithUEToolRegistry::Get());
 	FSmithUEAICommands::RegisterTools(FSmithUEToolRegistry::Get());
 	FSmithUEInsightsCommands::RegisterTools(FSmithUEToolRegistry::Get());
 	FSmithUEMeshCommands::RegisterTools(FSmithUEToolRegistry::Get());
+#endif
 
 	// Arm the modal-dialog watcher so blocking editor prompts can be observed and
 	// closed via worker-safe tools even while they jam the game thread.

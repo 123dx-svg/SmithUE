@@ -85,7 +85,7 @@ To develop and compile the SmithUE plugin, you need:
 ### Getting Started
 
 ```bash
-git clone -b UE5.8 https://github.com/123dx-svg/SmithUE.git
+git clone -b main https://github.com/123dx-svg/SmithUE.git
 cd SmithUE
 ```
 
@@ -195,7 +195,7 @@ curl -X POST http://localhost:<dynamic-port>/api/v1/execute -H "Content-Type: ap
 - **Validation**: Always validate parameters at the start of your handler. Return clear error messages for invalid or missing inputs.
 - **Categories**: Commands are organized into 27 domains (Blueprint, Material, Niagara, Asset, Analysis, Level, Environment, PIE, Editor, Data, Observation, Interaction, Animation, Viewport, Sequencer, Input, System, Project, Curve, UMG, Debug, RenderTarget, Physics, Dialog, PCG, AI, LiveCoding). New domains may be added when 3 or more related commands form a distinct group.
 - **Full Reference**: See [TOOLS.md](TOOLS.md) for the complete tool reference with parameter schemas.
-- **Compatibility**: Target Unreal Engine 5.8 (this branch). Avoid using APIs introduced after 5.8.
+- **Compatibility**: Develop on main for UE 5.8. Keep existing UE 5.2 workflows working. Isolate API changes in Private/Compatibility and guard both dependencies and registration of 5.8-only tools.
 
 ### Example: Adding "list_actors"
 

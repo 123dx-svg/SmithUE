@@ -1,6 +1,7 @@
 ﻿// Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEMaterialCommands.h"
+#include "Compatibility/SmithUEMaterialCompat.h"
 #include "SmithUEModule.h"
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -606,7 +607,7 @@ TSharedPtr<FJsonObject> FSmithUEMaterialCommands::HandleGetMaterialInfo(const TS
     {
         UMaterialExpression* Expr = Material->GetExpressions()[i];
         if (!Expr) { continue; }
-        const int32 NumIn = Expr->CountInputs();
+        const int32 NumIn = SmithUE::Compat::CountInputs(Expr);
         for (int32 j = 0; j < NumIn; ++j)
         {
             FExpressionInput* In = Expr->GetInput(j);
@@ -892,7 +893,7 @@ TSharedPtr<FJsonObject> FSmithUEMaterialCommands::HandleRemoveMaterialExpression
     for (UMaterialExpression* Expr : Material->GetExpressions())
     {
         if (!Expr || Expr == Target) { continue; }
-        for (int32 i = 0; i < Expr->CountInputs(); ++i)
+        for (int32 i = 0; i < SmithUE::Compat::CountInputs(Expr); ++i)
         {
             FExpressionInput* In = Expr->GetInput(i);
             if (In && In->Expression == Target) { In->Expression = nullptr; In->OutputIndex = 0; ++ClearedRefs; }
@@ -954,9 +955,7 @@ TSharedPtr<FJsonObject> FSmithUEMaterialCommands::HandleCompileMaterial(const TS
     // Collect compile errors from material resources (shader-level)
     TArray<FString> Errors;
 
-    // Check SM5 and SM6 shader platforms (UE5.7+: GetMaterialResource(ERHIFeatureLevel) deprecated -> EShaderPlatform)
-    static const EShaderPlatform ShaderPlatforms[] = { SP_PCD3D_SM5, SP_PCD3D_SM6 };
-    for (EShaderPlatform SP : ShaderPlatforms)
+    for (auto SP : SmithUE::Compat::ShaderPlatforms)
     {
         for (int32 QL = 0; QL < EMaterialQualityLevel::Num; ++QL)
         {
@@ -1109,22 +1108,22 @@ TSharedPtr<FJsonObject> FSmithUEMaterialCommands::HandleSetMaterialProperty(cons
         bool bVal = false;
         if ((*UsageObj)->TryGetBoolField(TEXT("niagara_sprites"), bVal) && bVal)
         {
-            Material->SetMaterialUsage(MATUSAGE_NiagaraSprites);
+            SmithUE::Compat::SetUsage(Material, MATUSAGE_NiagaraSprites);
             Changed.Add(TEXT("usage_niagara_sprites"));
         }
         if ((*UsageObj)->TryGetBoolField(TEXT("niagara_ribbons"), bVal) && bVal)
         {
-            Material->SetMaterialUsage(MATUSAGE_NiagaraRibbons);
+            SmithUE::Compat::SetUsage(Material, MATUSAGE_NiagaraRibbons);
             Changed.Add(TEXT("usage_niagara_ribbons"));
         }
         if ((*UsageObj)->TryGetBoolField(TEXT("niagara_mesh_particles"), bVal) && bVal)
         {
-            Material->SetMaterialUsage(MATUSAGE_NiagaraMeshParticles);
+            SmithUE::Compat::SetUsage(Material, MATUSAGE_NiagaraMeshParticles);
             Changed.Add(TEXT("usage_niagara_mesh_particles"));
         }
         if ((*UsageObj)->TryGetBoolField(TEXT("particle_sprites"), bVal) && bVal)
         {
-            Material->SetMaterialUsage(MATUSAGE_ParticleSprites);
+            SmithUE::Compat::SetUsage(Material, MATUSAGE_ParticleSprites);
             Changed.Add(TEXT("usage_particle_sprites"));
         }
     }
@@ -1133,9 +1132,9 @@ TSharedPtr<FJsonObject> FSmithUEMaterialCommands::HandleSetMaterialProperty(cons
     FString BlendableLoc;
     if (Params->TryGetStringField(TEXT("blendable_location"), BlendableLoc) && !BlendableLoc.IsEmpty())
     {
-        if (BlendableLoc == TEXT("before_tonemapping"))      { Material->BlendableLocation = BL_SceneColorAfterDOF; }
-        else if (BlendableLoc == TEXT("after_tonemapping"))  { Material->BlendableLocation = BL_SceneColorAfterTonemapping; }
-        else if (BlendableLoc == TEXT("before_translucency")) { Material->BlendableLocation = BL_SceneColorBeforeDOF; }
+        if (BlendableLoc == TEXT("before_tonemapping"))      { Material->BlendableLocation = SmithUE::Compat::BeforeTonemapping; }
+        else if (BlendableLoc == TEXT("after_tonemapping"))  { Material->BlendableLocation = SmithUE::Compat::AfterTonemapping; }
+        else if (BlendableLoc == TEXT("before_translucency")) { Material->BlendableLocation = SmithUE::Compat::BeforeTranslucency; }
         else if (BlendableLoc == TEXT("replacing_tonemapper")) { Material->BlendableLocation = BL_ReplacingTonemapper; }
         else if (BlendableLoc == TEXT("ssr_input"))          { Material->BlendableLocation = BL_SSRInput; }
         else

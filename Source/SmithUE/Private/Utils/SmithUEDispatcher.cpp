@@ -1,4 +1,5 @@
 ﻿#include "Utils/SmithUEDispatcher.h"
+#include "Compatibility/SmithUECompat.h"
 
 #include "Async/Async.h"
 #include "Async/Future.h"
@@ -13,7 +14,7 @@
 /** Returns true if the engine is currently in a state where StaticLoadObject / StaticFindObject is illegal. */
 static bool IsInUnsafeObjectState()
 {
-	return UE::IsSavingPackage() || IsGarbageCollecting();
+	return SmithUE::Compat::IsSavingPackage() || IsGarbageCollecting();
 }
 
 FSmithUEDispatcher::FSmithUEDispatcher()

@@ -50,13 +50,13 @@ npx smithue-cli list
 
 ## Quick Start
 
-1. Clone into `{YourProject}/Plugins/` on branch `UE5.8`:
+1. Clone into `{YourProject}/Plugins/` on branch `main`:
    ```bash
    cd {YourProject}/Plugins
-   git clone -b UE5.8 https://github.com/123dx-svg/SmithUE.git
+   git clone -b main https://github.com/123dx-svg/SmithUE.git
    ```
 
-2. Build your project with Unreal Engine 5.8.
+2. Build with the host engine. UE 5.8 is the primary target and UE 5.2 is maintained for existing projects. Keep separate plugin checkouts and build products per engine.
 
 3. Launch the editor. SmithUE automatically starts the HTTP server and assigns a dynamic port.
 
@@ -86,43 +86,49 @@ AI Tool (OpenCode / Claude Code / Cline / GitHub Copilot)
      ↕ smithue-cli (npx smithue-cli exec/list/search/status)
 SmithUE UE5 Plugin (HTTP :dynamic port)
      ↕ UE Reflection API
-Unreal Engine 5.8 Editor
+Unreal Engine 5.8 / 5.2 Editor
 ```
 
 ---
 
 ## Command Reference
 
-SmithUE provides **314 tools** organized across **29 functional domains**. The command set is continuously growing. Use `npx smithue-cli list` to see the latest available commands, or refer to [TOOLS.md](TOOLS.md) for the full reference.
+[TOOLS.md](TOOLS.md) covers UE 5.8. Use `smithue-cli list` against the target editor to discover supported tools.
 
-### Domain Overview
-
-| Domain | Tools | Description |
-|---|---|---|
-| Blueprint | 43 | BP creation, nodes, functions, variables, components, DSL, health/diff/trace, bulk component edit, AnimGraph editing |
-| Material | 20 | Materials, material instances, MPC, material functions |
-| Niagara | 17 | Particle systems, emitters, modules, renderers, parameters |
-| Asset | 18 | Asset CRUD, browser ops, content browser selection/navigation, AI texture generation |
-| Analysis | 13 | Source analysis, dependency graphs, BP diagnostics, asset validation |
-| Level | 12 | Level management, landscape, foliage |
-| Environment | 11 | Post-process, fog, sky, lights, physics, collision, splines |
-| PIE | 11 | Play-In-Editor: start/stop, actors, properties, console |
-| Editor | 10 | Actor spawning, properties, post-process, project settings |
-| Data | 8 | DataTables, structs, enums, data assets |
-| Observation | 8 | Panels, editor state, actor properties, world outline |
-| Interaction | 7 | Console/editor commands, undo/redo, key simulation |
-| Animation | 7 | AnimMontage, AnimBlueprint, sections, notifies |
-| Viewport | 6 | Camera control, screenshots, actor selection, view modes |
-| Sequencer | 6 | LevelSequence creation, bindings, tracks, keyframes |
-| Input | 6 | Enhanced Input: InputAction, InputMappingContext |
-| System | 5 | Server connectivity, metrics, protocol info |
-| Project | 4 | Project info, plugins, folders, source files |
-| Curve | 4 | Curve assets (Float/LinearColor/Vector) + color atlas |
-| UMG | 4 | Widget Blueprint creation, widget tree, properties |
-| Debug | 3 | Blueprint breakpoints: set, clear, list |
-| RenderTarget | 2 | Texture render targets |
-| Physics | 2 | Physical materials (friction/restitution/density) |
-| LiveCoding | 2 | Live Coding hot-reload: status query + synchronous compile trigger |
+<!-- tools:start -->
+| Domain | UE 5.8 | UE 5.2 |
+|---|---:|---:|
+| AI | 23 | 0 |
+| Analysis | 14 | 14 |
+| Animation | 7 | 7 |
+| Asset | 32 | 32 |
+| Blueprint | 53 | 51 |
+| Curve | 4 | 4 |
+| Data | 8 | 8 |
+| Debug | 3 | 3 |
+| Dialog | 3 | 3 |
+| Editor | 10 | 10 |
+| Environment | 11 | 11 |
+| Input | 6 | 6 |
+| Insights | 4 | 0 |
+| Interaction | 7 | 7 |
+| Level | 12 | 12 |
+| LiveCoding | 2 | 2 |
+| Material | 24 | 24 |
+| Mesh | 7 | 0 |
+| Niagara | 17 | 17 |
+| Observation | 8 | 8 |
+| PCG | 16 | 0 |
+| PIE | 11 | 11 |
+| Physics | 2 | 2 |
+| Project | 4 | 4 |
+| RenderTarget | 2 | 2 |
+| Sequencer | 6 | 6 |
+| System | 5 | 5 |
+| UMG | 7 | 6 |
+| Viewport | 6 | 6 |
+| **Total** | **314** | **261** |
+<!-- tools:end -->
 
 ---
 

@@ -2,18 +2,18 @@
 
 > 给维护者 / AI 代理。发 SmithUE 插件（GitHub Releases）前**必读**。把经过验证的发版流程固定下来，照着走即可，避免漏掉重编、打包剔除、TOOLS.md 重生成、分支等坑。
 >
-> 占位符同 [AGENTS.md](../../AGENTS.md)：`{EngineRoot}` = UE 5.8 安装根、`{ProjectRoot}` = 宿主工程根、`{Project}` = 宿主工程名（当前环境 `{Project}` = AIScript）。**勿把绝对路径写死。**
+> 占位符同 [AGENTS.md](../../AGENTS.md)：`{EngineRoot}` = 目标 UE 安装根、`{ProjectRoot}` = 宿主工程根、`{Project}` = 宿主工程名（AIScript 使用 UE 5.2）。**勿把绝对路径写死。**
 
 ## 0. 前提
 
-- 仓库 `123dx-svg/SmithUE`，**默认分支 `UE5.8`（不是 main）**。
+- 仓库 `123dx-svg/SmithUE`，统一开发分支 `main`。发布前确认远端分支和目标提交。
 - 与 `smithue-cli` 版本号**完全独立**，禁止比较 / 对齐。
-- Release tag 约定 **`vX.Y.Z-UE5.8`**；资产命名 **`SmithUE-vX.Y.Z-UE5.8-Win64.zip`**。
-- 编译目标是 **`{Project}Editor`**（宿主 target，当前即 `MassDemoEditor`），不是 "SmithUE"。
+- 以下以 UE5.8 为例。UE5.2 对同一提交独立构建，替换标签和文件名的引擎后缀，禁止复用二进制产物。Release tag 约定 **`vX.Y.Z-UE5.8`**；资产命名 **`SmithUE-vX.Y.Z-UE5.8-Win64.zip`**。
+- 编译目标是 **`{Project}Editor`**。例如 5.2 宿主使用 `AIScriptEditor`。
 
 ## 1. 关键坑（必读）
 
-1. **编辑器锁 DLL** → 重编 / 打包前**必须先关编辑器**（`Stop-Process -Name UnrealEditor -Force`）。
+1. **编辑器锁 DLL** → 重编 / 打包前**必须先关编辑器**（仅对应宿主）。
 2. UBT 误报 "Target is up to date" 不重编 → 删 `{ProjectRoot}\Intermediate\Build\Win64\x64\{Project}Editor\Development\ActionHistory.bin`。
 3. **CJK 文件（CHANGELOG / README / docs）用 Edit/Write，绝不用 PowerShell `Set-Content`**（PS 5.1 按 GBK 误读 UTF-8 → 乱码）。
 4. 提交信息用 `git commit -F <file>`，信息文件用 Write 写（PS 多行 `-m` / CJK 会坏）。
@@ -31,7 +31,7 @@
 
 ### 3.1 关编辑器 + UBT 重编（有源码改动时）
 ```powershell
-Stop-Process -Name UnrealEditor -Force -EA SilentlyContinue; Start-Sleep -Seconds 3
+# 只关闭待构建宿主的编辑器
 $ah = "{ProjectRoot}\Intermediate\Build\Win64\x64\{Project}Editor\Development\ActionHistory.bin"
 if (Test-Path $ah) { Remove-Item $ah -Force }
 # 用引擎自带 Build.bat(内置 .NET 10 runtime;系统 dotnet 常缺 10.0.0,见 PITFALLS #16)
@@ -45,22 +45,25 @@ if (Test-Path $ah) { Remove-Item $ah -Force }
 
 ### 3.3 bump 版本（3 处，CJK 用 Edit）
 - `SmithUE.uplugin`：`VersionName` + `Version`。
-- `CHANGELOG.md`：`## 未发布（当前 UE5.8 分支）` → `## vX.Y.Z（UE5.8，YYYY-MM-DD）`。
+- `CHANGELOG.md`：`## 未发布（统一主干）` → `## vX.Y.Z（UE5.8，YYYY-MM-DD）`。
 - `README.md` / `README.en.md`：变更日志区加 `### vX.Y.Z` 条目。
 
-> **CLI 有新版（尤其改了 SKILL）时，同步 bump `kRecommendedCliVersion`**（`Source/SmithUE/Private/Utils/SmithUECliChecker.cpp`，置为最新已发布 CLI 版本）。这样旧 CLI 机器会在「Status & Updates」面板显示 *Outdated → 升级*，而升级 CLI 会触发其 `postinstall` 重新部署最新 SKILL —— 这是 SKILL 漂移自愈的关键一环（面板同时本地比对 `~/.agents/.../SKILL.md` 与已装 CLI 自带 bundle，过期则提供「重装 SKILL」）。此常量与插件版本号无关，跟随 **CLI** 版本。
+> **`kRecommendedCliVersion` 仅表示 CLI 兼容下限，不必随每次 CLI 发版提高。** 环境探针会查询 npm 最新版本，取其与兼容下限的较高者判断是否过期；网络失败时回退兼容下限。默认开启的 `bAutoUpgradeCliOnStartup` 会在检测到 CLI 未安装或过期时，每次编辑器会话最多自动安装 / 升级一次，由 npm `postinstall` 部署配套 SKILL；用户可在「Status & Updates」关闭。面板同时比对已部署 SKILL 与已装 CLI bundle，并检查配套目录是否缺失，过期时提供完整技能包重装。只有插件确实需要更新的 CLI 才提高兼容下限；此常量与插件版本号无关。
 
 ### 3.4 重生成 TOOLS.md（工具描述 / 参数有变时）
 ```powershell
-node scripts/regen-tools.mjs        # 拉运行中编辑器的 /api/v1/tools
-git diff -- TOOLS.md                # 校验只有预期工具块变化、计数不变
+# 从 smithue-cli instances --terse 核对两个就绪实例的端口
+$env:SMITHUE_PORT = "{UE58Port}"
+$env:SMITHUE_PORT_52 = "{UE52Port}"
+node scripts/regen-tools.mjs
+git diff -- TOOLS.md README.md README.en.md
 ```
 
 ### 3.5 提交 + 推送
 ```powershell
 git add SmithUE.uplugin CHANGELOG.md README.md README.en.md TOOLS.md <改动的源码>
 git commit -F <msgfile>
-git push origin UE5.8
+git push origin main
 ```
 
 ### 3.6 打包到 Saved
@@ -85,7 +88,7 @@ zip 根应为 `SmithUE/`，用户可直接解压进宿主 `Plugins/`。
 ### 3.8 GitHub Release（notes 用 Write 写，CJK 安全）
 ```powershell
 gh release create vX.Y.Z-UE5.8 `
-  --repo 123dx-svg/SmithUE --target UE5.8 `
+  --repo 123dx-svg/SmithUE --target main `
   --title "SmithUE vX.Y.Z (UE 5.8)" `
   --notes-file <notes.md> --latest `
   "{ProjectRoot}\Saved\SmithUE-vX.Y.Z-UE5.8-Win64.zip"

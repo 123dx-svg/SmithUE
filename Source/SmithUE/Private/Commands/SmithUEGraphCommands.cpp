@@ -1,6 +1,8 @@
 // Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEGraphCommands.h"
+#include "Compatibility/SmithUEMaterialCompat.h"
+#include "Compatibility/SmithUECompat.h"
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "Utils/SmithUECommonUtils.h"
 #include "SmithUEModule.h"
@@ -123,7 +125,7 @@ namespace
             if (!Expr) continue;
 
             // Get all inputs of this expression
-            const int32 NumInputsE = Expr->CountInputs();
+            const int32 NumInputsE = SmithUE::Compat::CountInputs(Expr);
             for (int32 j = 0; j < NumInputsE; ++j)
             {
                 FExpressionInput* Input = Expr->GetInput(j);
@@ -483,7 +485,7 @@ TSharedPtr<FJsonObject> FSmithUEGraphCommands::HandleAutoLayoutGraph(const TShar
                     FoundGraphs.Add(G);
                 }
             }
-        }, EGetObjectsFlags::IncludeNestedObjects);
+        }, SmithUE::Compat::IncludeNested);
 
         if (FoundGraphs.Num() == 0)
         {

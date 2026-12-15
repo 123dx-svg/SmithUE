@@ -12,7 +12,7 @@
 #include "EditorAssetLibrary.h"
 #include "Engine/DataTable.h"
 #include "Engine/UserDefinedEnum.h"
-#include "StructUtils/UserDefinedStruct.h"
+#include "Compatibility/SmithUEStructCompat.h"
 #include "EdGraphSchema_K2.h"
 #include "Factories/DataTableFactory.h"
 #include "IAssetTools.h"
@@ -107,7 +107,7 @@ namespace SmithUEData
             {
                 for (const auto& Field : ValueObject->Values)
                 {
-                    RowObject->SetField(Field.Key.ToView(), Field.Value);
+                    RowObject->SetField(FString(*Field.Key), Field.Value);
                 }
             }
         }
@@ -346,7 +346,7 @@ TSharedPtr<FJsonObject> FSmithUEDataCommands::HandleDataAddRow(const TSharedPtr<
     RowJsonObj->SetStringField(TEXT("Name"), RowNameString);
     for (const auto& Field : (*RowDataObjectPtr)->Values)
     {
-        RowJsonObj->SetField(Field.Key.ToView(), Field.Value);
+        RowJsonObj->SetField(FString(*Field.Key), Field.Value);
     }
     RowArray.Add(MakeShared<FJsonValueObject>(RowJsonObj));
 

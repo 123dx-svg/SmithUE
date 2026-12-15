@@ -274,8 +274,9 @@ namespace
         {
             FScriptSetHelper Helper(SetProp, ValuePtr);
             TArray<TSharedPtr<FJsonValue>> Items;
-            for (FScriptSetHelper::FIterator SetIt(Helper); SetIt; ++SetIt)
+            for (int32 SetIt = 0; SetIt < Helper.GetMaxIndex(); ++SetIt)
             {
+                if (!Helper.IsValidIndex(SetIt)) { continue; }
                 if (TSharedPtr<FJsonValue> Item = RefPropertyToJson(SetProp->ElementProp, Helper.GetElementPtr(SetIt), Root, Depth + 1))
                 {
                     Items.Add(Item);
@@ -290,8 +291,9 @@ namespace
         {
             FScriptMapHelper Helper(MapProp, ValuePtr);
             TSharedPtr<FJsonObject> Obj = MakeShared<FJsonObject>();
-            for (FScriptMapHelper::FIterator MapIt(Helper); MapIt; ++MapIt)
+            for (int32 MapIt = 0; MapIt < Helper.GetMaxIndex(); ++MapIt)
             {
+                if (!Helper.IsValidIndex(MapIt)) { continue; }
                 FString Key;
                 MapProp->KeyProp->ExportTextItem_Direct(Key, Helper.GetKeyPtr(MapIt), nullptr, nullptr, PPF_None);
                 if (Key.IsEmpty())
@@ -3473,8 +3475,8 @@ TSharedPtr<FJsonObject> FSmithUEBlueprintCommands::HandleBpBatchOp(const TShared
             }
             for (const auto& KV : OpObj->Values)
             {
-                if (!KV.Key.ToView().Equals(TEXT("op"), ESearchCase::IgnoreCase) &&
-                    !KV.Key.ToView().Equals(TEXT("atomic"), ESearchCase::IgnoreCase))
+                if (!FString(*KV.Key).Equals(TEXT("op"), ESearchCase::IgnoreCase) &&
+                    !FString(*KV.Key).Equals(TEXT("atomic"), ESearchCase::IgnoreCase))
                 {
                     OpParams->Values.Add(KV.Key, KV.Value);
                 }
@@ -3789,7 +3791,7 @@ TSharedPtr<FJsonObject> FSmithUEBlueprintCommands::HandleBpBatchOp(const TShared
         // First: copy direct op-level fields (flat format: {op:"set_default", node_id:"N5", ...})
         for (const auto& KV : OpObj->Values)
         {
-            if (!KV.Key.ToView().Equals(TEXT("op"), ESearchCase::IgnoreCase))
+            if (!FString(*KV.Key).Equals(TEXT("op"), ESearchCase::IgnoreCase))
             {
                 OpParams->Values.Add(KV.Key, KV.Value);
             }

@@ -1,6 +1,7 @@
 // Copyright 2026, 123dx-svg. MIT License.
 
 #include "Commands/SmithUEAICommands.h"
+#if SMITHUE_UE58
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "ToolRegistry/SmithUEToolSchema.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -1038,3 +1039,4 @@ TSharedPtr<FJsonObject> FSmithUEAICommands::HandleStateTreeRemoveState(const TSh
 	Data->SetStringField(TEXT("note"), TEXT("State removed + recompiled; call save_asset to persist."));
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
+#endif

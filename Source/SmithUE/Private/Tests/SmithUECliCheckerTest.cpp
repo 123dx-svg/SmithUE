@@ -19,12 +19,18 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#if SMITHUE_UE58
+static constexpr auto CliTestContexts = EAutomationTestFlags_ApplicationContextMask;
+#else
+static constexpr auto CliTestContexts = EAutomationTestFlags::ApplicationContextMask;
+#endif
+
 // ---------------------------------------------------------------------------
 // ParseSemver
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_ParseSemver,
     "SmithUECliChecker.ParseSemver",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_ParseSemver::RunTest(const FString& Parameters)
 {
@@ -114,7 +120,7 @@ bool FTest_ParseSemver::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_CompareSemver,
     "SmithUECliChecker.CompareSemver",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_CompareSemver::RunTest(const FString& Parameters)
 {
@@ -156,7 +162,7 @@ bool FTest_CompareSemver::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_ClassifyVersionProbe,
     "SmithUECliChecker.ClassifyVersionProbe",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_ClassifyVersionProbe::RunTest(const FString& Parameters)
 {
@@ -202,7 +208,7 @@ bool FTest_ClassifyVersionProbe::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_ParseNpmLsCliVersion,
     "SmithUECliChecker.ParseNpmLsCliVersion",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_ParseNpmLsCliVersion::RunTest(const FString& Parameters)
 {
@@ -260,7 +266,7 @@ bool FTest_ParseNpmLsCliVersion::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_ResolveTargetCliVersion,
     "SmithUECliChecker.ResolveTargetCliVersion",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_ResolveTargetCliVersion::RunTest(const FString& Parameters)
 {
@@ -304,7 +310,7 @@ bool FTest_ResolveTargetCliVersion::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_IsCliOutdated,
     "SmithUECliChecker.IsCliOutdated",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_IsCliOutdated::RunTest(const FString& Parameters)
 {
@@ -333,7 +339,7 @@ bool FTest_IsCliOutdated::RunTest(const FString& Parameters)
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTest_MaintenanceLock,
     "SmithUECliChecker.MaintenanceLock",
-    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+    CliTestContexts | EAutomationTestFlags::SmokeFilter)
 
 bool FTest_MaintenanceLock::RunTest(const FString& Parameters)
 {

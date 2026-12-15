@@ -1,4 +1,5 @@
 ﻿#include "Transport/SmithUEHttpServerRunnable.h"
+#include "Transport/SmithUEProtocol.h"
 
 #include "Async/Async.h"
 #include "Async/Future.h"
@@ -6,8 +7,6 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "HAL/PlatformProcess.h"
-#include "Misc/CommandLine.h"
-#include "Misc/Parse.h"
 #include "SocketSubsystem.h"
 #include "Sockets.h"
 #include "Transport/SmithUEHttpServer.h"
@@ -119,6 +118,13 @@ namespace SmithUEHttpServer::Private
 				return EHttpRequestReceiveResult::ParseError;
 			}
 
+			// An accepted nonblocking socket can precede the first header bytes.
+			// Wait for readability (or EOF) without blocking shutdown for the full request timeout.
+			if (!ClientSocket.Wait(ESocketWaitConditions::WaitForRead, FTimespan::FromMilliseconds(50)))
+			{
+				continue;
+			}
+
 			int32 BytesRead = 0;
 			if (!ClientSocket.Recv(Chunk.GetData(), Chunk.Num(), BytesRead))
 			{
@@ -133,13 +139,6 @@ namespace SmithUEHttpServer::Private
 
 			if (BytesRead <= 0)
 			{
-				// On non-blocking sockets, BytesRead==0 may mean "no data yet" rather than "closed"
-				// If we're still expecting more data (body after 100-continue), keep waiting
-			if (ExpectedTotalBytes != INDEX_NONE && static_cast<int64>(ReceivedData.Num()) < ExpectedTotalBytes)
-				{
-					FPlatformProcess::Sleep(0.01f);
-					continue;
-				}
 				return EHttpRequestReceiveResult::ParseError;
 			}
 
@@ -220,17 +219,6 @@ namespace SmithUEHttpServer::Private
 		return FSmithUECommonUtils::SerializeJson(FSmithUECommonUtils::CreateErrorResponse(Message, ErrorCode));
 	}
 
-	uint16 GetPortFromCommandLine(const TCHAR* FlagName, uint16 DefaultPort)
-	{
-		int32 RequestedPort = 0;
-		if (!FParse::Value(FCommandLine::Get(), FlagName, RequestedPort) || RequestedPort <= 0 || RequestedPort > MAX_uint16)
-		{
-			return DefaultPort;
-		}
-
-		return static_cast<uint16>(RequestedPort);
-	}
-
 	void AppendToolJsonArray(const TArray<FSmithUEToolSchema>& Tools, TArray<TSharedPtr<FJsonValue>>& OutJsonTools)
 	{
 		OutJsonTools.Reserve(Tools.Num());
@@ -289,26 +277,7 @@ namespace SmithUEHttpServer::Private
 
 		if (CommandName.Equals(TEXT("get_protocol_info"), ESearchCase::IgnoreCase))
 		{
-			TSharedPtr<FJsonObject> Response = MakeShared<FJsonObject>();
-			Response->SetStringField(TEXT("status"), TEXT("success"));
-
-			TSharedPtr<FJsonObject> Data = MakeShared<FJsonObject>();
-			Data->SetStringField(TEXT("protocol_version"), TEXT("1.0"));
-			Data->SetStringField(TEXT("server_name"), TEXT("SmithUE"));
-			Data->SetStringField(TEXT("ue_version"), TEXT("5.8"));
-
-			TArray<TSharedPtr<FJsonValue>> SupportedDomains;
-			for (const TCHAR* Domain : {TEXT("Editor"), TEXT("Asset"), TEXT("Material"), TEXT("Project"), TEXT("Blueprint")})
-			{
-				SupportedDomains.Add(MakeShared<FJsonValueString>(FString(Domain)));
-			}
-			Data->SetArrayField(TEXT("supported_domains"), SupportedDomains);
-			Data->SetNumberField(TEXT("tcp_port"), GetPortFromCommandLine(TEXT("SmithUEport="), 13720));
-			Data->SetNumberField(TEXT("http_port"), GetPortFromCommandLine(TEXT("SmithUEhttpport="), 13721));
-			Data->SetStringField(TEXT("framing_type"), TEXT("length_prefix_le32"));
-
-			Response->SetObjectField(TEXT("data"), Data);
-			return Response;
+			return SmithUE::Protocol::Describe();
 		}
 
 		if (CommandName.Equals(TEXT("get_active_dialog"), ESearchCase::IgnoreCase))

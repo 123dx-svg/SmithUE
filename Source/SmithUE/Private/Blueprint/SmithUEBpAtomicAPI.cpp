@@ -18,7 +18,7 @@
 #include "Engine/StaticMesh.h"
 #include "Animation/AnimBlueprint.h"
 #include "Animation/AnimNodeBase.h"
-#include "AnimGraphNode_Base.h"
+#include "Compatibility/SmithUEAnimCompat.h"
 #include "AnimGraphNode_StateMachine.h"
 #include "AnimGraphNode_StateMachineBase.h"
 #include "AnimationGraph.h"
@@ -39,7 +39,9 @@
 #include "EdGraph/EdGraphPin.h"
 #include "EdGraphUtilities.h"
 #include "EdGraphSchema_K2.h"
+#if SMITHUE_UE58
 #include "BlueprintEditorLibrary.h"
+#endif
 #include "Engine/Blueprint.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/InheritableComponentHandler.h"
@@ -589,44 +591,6 @@ namespace
 		return INDEX_NONE;
 	}
 
-	/**
-	 * UE5.8: UAnimGraphNode_Base::PropertyBindings was moved into a separate
-	 * instanced UAnimGraphNodeBinding subobject (the concrete type
-	 * UAnimGraphNodeBinding_Base lives in a Private engine header, so it cannot
-	 * be included by a plugin). We reach the map purely through reflection:
-	 *   AnimNode->Binding (UPROPERTY, TObjectPtr<UAnimGraphNodeBinding>)
-	 *     -> PropertyBindings (UPROPERTY, TMap<FName, FAnimGraphNodePropertyBinding>)
-	 * The map property address is reinterpreted as the concrete TMap (layout is
-	 * the real type, so this is safe). Returns nullptr when the binding subobject
-	 * is absent (which cannot be created from a plugin without engine-private API).
-	 */
-	TMap<FName, FAnimGraphNodePropertyBinding>* GetAnimNodePropertyBindings(UAnimGraphNode_Base* AnimNode)
-	{
-		if (!AnimNode)
-		{
-			return nullptr;
-		}
-
-		FObjectProperty* BindingProp = CastField<FObjectProperty>(AnimNode->GetClass()->FindPropertyByName(TEXT("Binding")));
-		if (!BindingProp)
-		{
-			return nullptr;
-		}
-
-		UObject* BindingObj = BindingProp->GetObjectPropertyValue_InContainer(AnimNode);
-		if (!BindingObj)
-		{
-			return nullptr;
-		}
-
-		FMapProperty* MapProp = CastField<FMapProperty>(BindingObj->GetClass()->FindPropertyByName(TEXT("PropertyBindings")));
-		if (!MapProp)
-		{
-			return nullptr;
-		}
-
-		return reinterpret_cast<TMap<FName, FAnimGraphNodePropertyBinding>*>(MapProp->ContainerPtrToValuePtr<void>(BindingObj));
-	}
 
 	TArray<FString> GetOptionalAnimPinNames(UAnimGraphNode_Base* AnimNode)
 	{
@@ -1735,8 +1699,10 @@ void FSmithUEBpAtomicAPI::RegisterTools(FSmithUEToolRegistry& Registry)
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_remove_variable"), TEXT("Blueprint"), TEXT("Remove a Blueprint member variable by name"), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("var_name"), TEXT("string"), TEXT("Variable name to remove"), true) }), &HandleBpRemoveVariable);
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_rename_variable"), TEXT("Blueprint"), TEXT("Rename a Blueprint member variable and fix up all graph references (via FBlueprintEditorUtils::RenameMemberVariable). Recompiles the Blueprint."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("var_name"), TEXT("string"), TEXT("Current variable name"), true), FSmithUEToolParam(TEXT("new_name"), TEXT("string"), TEXT("New variable name"), true) }), &HandleBpRenameVariable);
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_set_variable_flags"), TEXT("Blueprint"), TEXT("Set editor-facing flags/metadata on an existing Blueprint member variable: instance_editable (shows in the Details panel of instances), blueprint_read_only, expose_on_spawn (requires instance_editable), category, tooltip. Only the provided fields are changed."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("var_name"), TEXT("string"), TEXT("Variable name"), true), FSmithUEToolParam(TEXT("instance_editable"), TEXT("bool"), TEXT("Editable per-instance (not Blueprint-only)"), false), FSmithUEToolParam(TEXT("blueprint_read_only"), TEXT("bool"), TEXT("Read-only in Blueprint graphs"), false), FSmithUEToolParam(TEXT("expose_on_spawn"), TEXT("bool"), TEXT("Expose as a SpawnActor pin (needs instance_editable)"), false), FSmithUEToolParam(TEXT("category"), TEXT("string"), TEXT("Variable category"), false), FSmithUEToolParam(TEXT("tooltip"), TEXT("string"), TEXT("Variable tooltip"), false) }), &HandleBpSetVariableFlags);
+#if SMITHUE_UE58
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_add_event_dispatcher"), TEXT("Blueprint"), TEXT("Create an Event Dispatcher (multicast delegate) on a Blueprint — the core event-communication primitive. Other graphs Bind/Assign to it and Call it to broadcast. Optionally give it a typed signature via params (array of {name, type}, e.g. [{\"name\":\"NewHealth\",\"type\":\"float\"}]). Recompiles the Blueprint."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("dispatcher_name"), TEXT("string"), TEXT("Event dispatcher name (convention: On*)"), true), FSmithUEToolParam(TEXT("params"), TEXT("array"), TEXT("Optional signature params: array of {name, type} (type like float/int/bool/string/vector/object:<Class>)"), false) }), &HandleBpAddEventDispatcher);
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_remove_event_dispatcher"), TEXT("Blueprint"), TEXT("Remove an Event Dispatcher (and its signature graph) from a Blueprint by name. Recompiles the Blueprint."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("dispatcher_name"), TEXT("string"), TEXT("Event dispatcher name to remove"), true) }), &HandleBpRemoveEventDispatcher);
+#endif
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_add_function_parameter"), TEXT("Blueprint"), TEXT("Add an input or output parameter to an EXISTING Blueprint function (modifies its signature). direction=input adds to the function entry; direction=output adds to the return node (created if absent). Rejects a duplicate pin name. Recompiles."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("function_name"), TEXT("string"), TEXT("Existing function graph name"), true), FSmithUEToolParam(TEXT("param_name"), TEXT("string"), TEXT("Parameter name"), true), FSmithUEToolParam(TEXT("param_type"), TEXT("string"), TEXT("Parameter type (float/int/bool/string/vector/object:<Class>...)"), true), FSmithUEToolParam(TEXT("direction"), TEXT("string"), TEXT("input | output (default input)"), false).SetAllowedValues({ TEXT("input"), TEXT("output") }) }), &HandleBpAddFunctionParameter);
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_remove_function_parameter"), TEXT("Blueprint"), TEXT("Remove a parameter (input or output) from an existing Blueprint function by name. Recompiles."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("function_name"), TEXT("string"), TEXT("Function graph name"), true), FSmithUEToolParam(TEXT("param_name"), TEXT("string"), TEXT("Parameter name to remove"), true) }), &HandleBpRemoveFunctionParameter);
 	Registry.Register(FSmithUEToolSchema(TEXT("bp_add_local_variable"), TEXT("Blueprint"), TEXT("Add a local variable to a Blueprint function graph (scoped to that function). Recompiles."), { FSmithUEToolParam(TEXT("bp_path"), TEXT("string"), TEXT("Blueprint asset path"), true), FSmithUEToolParam(TEXT("function_name"), TEXT("string"), TEXT("Function graph name"), true), FSmithUEToolParam(TEXT("var_name"), TEXT("string"), TEXT("Local variable name"), true), FSmithUEToolParam(TEXT("var_type"), TEXT("string"), TEXT("Variable type (float/int/bool/string/vector/object:<Class>...)"), true), FSmithUEToolParam(TEXT("default_value"), TEXT("string"), TEXT("Optional default value"), false) }), &HandleBpAddLocalVariable);
@@ -2435,7 +2401,7 @@ TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpBindAnimProperty(const TSha
 
 	if (VariableName.IsEmpty())
 	{
-		TMap<FName, FAnimGraphNodePropertyBinding>* Bindings = GetAnimNodePropertyBindings(AnimNode);
+		TMap<FName, FAnimGraphNodePropertyBinding>* Bindings = SmithUE::Compat::GetAnimNodePropertyBindings(AnimNode);
 		const bool bRemoved = Bindings ? (Bindings->Remove(BindingName) > 0) : false;
 		AnimNode->ReconstructNode();
 		FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
@@ -2463,7 +2429,7 @@ TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpBindAnimProperty(const TSha
 	Binding.PathAsText = FText::FromString(VariableName);
 	Binding.Type = EAnimGraphNodePropertyBindingType::Property;
 	Binding.bIsBound = true;
-	TMap<FName, FAnimGraphNodePropertyBinding>* Bindings = GetAnimNodePropertyBindings(AnimNode);
+	TMap<FName, FAnimGraphNodePropertyBinding>* Bindings = SmithUE::Compat::GetAnimNodePropertyBindings(AnimNode);
 	if (!Bindings)
 	{
 		return FSmithUECommonUtils::CreateErrorResponse(TEXT("This anim node has no binding container (GetMutableBinding() is null). Reopen the AnimBlueprint or reconstruct the node, then retry bp_bind_anim_property."));
@@ -2531,7 +2497,7 @@ TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpReadAnimNode(const TSharedP
 
 	TArray<TSharedPtr<FJsonValue>> BindingsArray;
 	static const TMap<FName, FAnimGraphNodePropertyBinding> EmptyAnimBindings;
-	const TMap<FName, FAnimGraphNodePropertyBinding>* NodeBindings = GetAnimNodePropertyBindings(AnimNode);
+	const TMap<FName, FAnimGraphNodePropertyBinding>* NodeBindings = SmithUE::Compat::GetAnimNodePropertyBindings(AnimNode);
 	for (const TPair<FName, FAnimGraphNodePropertyBinding>& BindingPair : (NodeBindings ? *NodeBindings : EmptyAnimBindings))
 	{
 		TSharedPtr<FJsonObject> BindingObj = MakeShared<FJsonObject>();
@@ -2982,6 +2948,7 @@ TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpSetVariableFlags(const TSha
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
 
+#if SMITHUE_UE58
 TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpAddEventDispatcher(const TSharedPtr<FJsonObject>& Params)
 {
 	FString Error;
@@ -3071,7 +3038,7 @@ TSharedPtr<FJsonObject> FSmithUEBpAtomicAPI::HandleBpRemoveEventDispatcher(const
 	Data->SetStringField(TEXT("note"), TEXT("Event dispatcher removed + recompiled. Call save_asset to persist."));
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
-
+#endif
 // Finds the function's entry/result terminator nodes within its graph.
 static void FindFunctionTerminators(UEdGraph* Graph, UK2Node_FunctionEntry*& OutEntry, UK2Node_FunctionResult*& OutResult)
 {

@@ -1,5 +1,6 @@
 // Copyright 2026, 123dx-svg. MIT License.
 #include "Commands/SmithUEMeshCommands.h"
+#if SMITHUE_UE58
 #include "ToolRegistry/SmithUEToolRegistry.h"
 #include "ToolRegistry/SmithUEToolSchema.h"
 #include "Utils/SmithUECommonUtils.h"
@@ -291,3 +292,4 @@ TSharedPtr<FJsonObject> FSmithUEMeshCommands::HandleReadSkeletalMeshInfo(const T
 	Data->SetArrayField(TEXT("materials"), MatArr);
 	return FSmithUECommonUtils::CreateSuccessResponse(Data);
 }
+#endif

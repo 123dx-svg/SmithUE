@@ -3,7 +3,7 @@
 	"Version": 18,
 	"VersionName": "1.17.0",
 	"FriendlyName": "SmithUE",
-	"Description": "Full-stack AI tool service plugin for Unreal Engine 5.8 - exposes 314 editor automation tools via HTTP JSON (incl. AI: blackboard/behavior-tree/EQS/state-tree authoring, PCG graph authoring + generation stats, static-mesh collision/Nanite/LOD build, Unreal Insights trace capture/analysis, modal-dialog detect/respond), with AI texture/audio generation (Pollinations.ai)",
+	"Description": "Editor automation for Unreal Engine 5.8 and 5.2. Available tools depend on the engine build and are discoverable via HTTP JSON.",
 	"Category": "Editor",
 	"CreatedBy": "123dx-svg",
 	"CreatedByURL": "https://github.com/123dx-svg/SmithUE",
